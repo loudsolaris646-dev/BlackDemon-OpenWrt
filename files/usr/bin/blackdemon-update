@@ -1,0 +1,16 @@
+#!/bin/sh
+
+# Auto-update checker for BlackDemon firmware
+UPDATE_URL="https://router.blackdemon.online/firmware/latest.json"
+CURRENT=$(cat /etc/openwrt_release | grep DISTRIB_REVISION | cut -d= -f2 | tr -d "'")
+
+curl -fsSL "$UPDATE_URL" -o /tmp/update.json || exit 0
+
+NEW_VER=$(jq -r .version /tmp/update.json)
+NEW_URL=$(jq -r .url /tmp/update.json)
+
+if [ "$NEW_VER" != "$CURRENT" ] && [ -n "$NEW_URL" ]; then
+    echo "New firmware available: $NEW_VER"
+    # Download and sysupgrade (uncomment carefully after testing)
+    # wget -O /tmp/sysupgrade.bin "$NEW_URL" && sysupgrade -n /tmp/sysupgrade.bin
+fi

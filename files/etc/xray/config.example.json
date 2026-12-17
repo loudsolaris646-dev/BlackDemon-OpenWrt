@@ -1,0 +1,33 @@
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [
+    {
+      "port": 10808,
+      "protocol": "dokodemo-door",
+      "settings": {"network": "tcp,udp", "followRedirect": true},
+      "sniffing": {"enabled": true, "destOverride": ["http", "tls"]},
+      "tag": "transparent"
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [{"address": "example.com", "port": 443, "users": [{"id": "uuid-here", "flow": "xtls-rprx-vision"}]}]
+      },
+      "streamSettings": {"network": "tcp", "security": "reality", "realitySettings": {"serverName": "www.microsoft.com"}}
+    },
+    {"tag": "direct", "protocol": "freedom"},
+    {"tag": "block", "protocol": "blackhole"}
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {"type": "field", "domain": ["geosite:category-ads-all"], "outboundTag": "block"},
+      {"type": "field", "domain": ["geosite:category-ru", "geosite:blocked"], "outboundTag": "proxy"},
+      {"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"},
+      {"type": "field", "network": "tcp,udp", "outboundTag": "direct"}
+    ]
+  }
+}

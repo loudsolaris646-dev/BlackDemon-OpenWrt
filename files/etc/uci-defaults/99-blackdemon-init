@@ -1,0 +1,21 @@
+#!/bin/sh
+
+# BlackDemon first-boot configuration
+
+# Set hostname and branding
+uci set system.@system[0].hostname='BlackDemon'
+uci set system.@system[0].timezone='MSK-3'
+uci commit system
+
+# Basic LAN
+uci set network.lan.ipaddr='192.168.1.1'
+uci commit network
+
+# Enable services
+/etc/init.d/xray enable
+/etc/init.d/cron enable
+
+# Placeholder: prompt for subscription later via LuCI or script
+echo "BlackDemon init done. Configure subscription in Settings." > /tmp/blackdemon-init.log
+
+exit 0

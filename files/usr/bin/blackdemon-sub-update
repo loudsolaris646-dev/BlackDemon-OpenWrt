@@ -1,0 +1,32 @@
+#!/bin/sh
+
+# Fetch Remnawave subscription and generate Xray config
+# Usage: blackdemon-sub-update <subscription_url>
+
+SUB_URL="$1"
+CONFIG="/etc/xray/config.json"
+TMP="/tmp/sub.tmp"
+
+if [ -z "$SUB_URL" ]; then
+    echo "Usage: $0 <subscription_url>"
+    exit 1
+fi
+
+curl -fsSL -A "BlackDemon/1.0" "$SUB_URL" -o "$TMP" || exit 1
+
+# Simple example: assume base64 list of vless:// links or JSON
+# Real implementation should parse and build proper Xray routing config
+# with geosite for blocked sites.
+
+if file "$TMP" | grep -q "JSON"; then
+    # Direct Xray JSON from Remnawave
+    cp "$TMP" "$CONFIG"
+else
+    # Base64 decode and process (simplified)
+    base64 -d "$TMP" > /tmp/sub.decoded 2>/dev/null || cat "$TMP" > /tmp/sub.decoded
+    # TODO: parse vless links and generate full config with selective routing
+    echo "Parsed subscription. Manual config generation needed for production."
+fi
+
+/etc/init.d/xray restart
+echo "Subscription updated"
